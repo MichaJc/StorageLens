@@ -172,6 +172,7 @@ struct AdvisorView: View {
                     Text(model.claudePath.map { "Claude Code: \($0)" } ?? "Claude Code was not found.")
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     Button("Change…") { model.chooseClaude() }.controlSize(.small)
+                    Button("Set up and test…") { model.setupPage = 2 }.controlSize(.small)
                 }
                 Divider()
                 Text("Ask about this Mac").font(.headline)

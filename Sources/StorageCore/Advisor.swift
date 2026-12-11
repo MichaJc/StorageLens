@@ -188,6 +188,14 @@ public struct ClaudeClient {
         return try await run(prompt, schema: Self.itemsSchema, as: Answer.self).items
     }
 
+    /// A tiny request with no data about the Mac, to see that Claude Code is installed and logged in.
+    public func check() async throws -> String {
+        struct Answer: Decodable { let reply: String }
+        let schema = #"{"type":"object","properties":{"reply":{"type":"string"}},"required":["reply"]}"#
+        return try await run("Reply with the single word: ready", schema: schema,
+                             system: "You are checking a connection. Answer as asked.", as: Answer.self).reply
+    }
+
     public func report(_ prompt: String) async throws -> DiskReport {
         try await run(prompt, schema: Self.reportSchema, as: DiskReport.self)
     }

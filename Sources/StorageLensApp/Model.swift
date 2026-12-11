@@ -162,7 +162,11 @@ final class Model: ObservableObject {
     var selectedNodes: [Node] { selected.values.sorted { $0.size > $1.size } }
     var selectedSize: Int64 { selected.values.reduce(0) { $0 + $1.size } }
 
+    /// The page of the setup guide being shown, or nil.
+    @Published var setupPage: Int?
+
     func start() {
+        if !UserDefaults.standard.bool(forKey: SetupGuide.doneKey) { setupPage = 0 }
         cleaner.excluded = Exclusions(excluded)
         held = cleaner.held()
         volume = VolumeInfo.current()

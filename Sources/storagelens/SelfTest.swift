@@ -114,6 +114,11 @@ func selfTest(in directory: String) async {
         store.save(answers[0], for: home + "/tool", megabytes: 4)
         expect(AdviceStore(url: store.url)[home + "/tool"]?.advice.what == "w", "answer is remembered")
     } catch { expect(false, "advisor: \(error.localizedDescription)") }
+    script("cat > \(home)/stdin; echo '{\"is_error\":false,\"structured_output\":{\"reply\":\"ready\"}}'")
+    do {
+        expect(try await ClaudeClient(executable: fake).check() == "ready"
+               && (try? String(contentsOfFile: home + "/stdin", encoding: .utf8))?.contains("ready") == true, "connection test works")
+    } catch { expect(false, "connection test: \(error.localizedDescription)") }
     script("echo '{\"is_error\":true,\"result\":\"Not logged in\"}'; exit 1")
     do { _ = try await ClaudeClient(executable: fake).advise("x"); expect(false, "errors are reported") }
     catch { expect(error.localizedDescription.contains("Not logged in"), "errors are reported") }

@@ -26,6 +26,11 @@ struct StorageLensApp: App {
                 .frame(minWidth: 940, minHeight: 600)
                 .onAppear { model.start() }
         }
+        .commands {
+            CommandGroup(before: .help) {
+                Button("Setup Guide…") { model.setupPage = 0 }
+            }
+        }
         MenuBarExtra(isInserted: $menuBar) {
             MenuBarMenu(space: space, model: model)
         } label: {
@@ -75,6 +80,9 @@ struct RootView: View {
                 if !model.selected.isEmpty { SelectionBar() }
             }
             .navigationTitle(model.pane.rawValue)
+            .sheet(isPresented: Binding(get: { model.setupPage != nil }, set: { if !$0 { model.setupPage = nil } })) {
+                SetupGuide().environmentObject(model)
+            }
             .toolbar {
                 Picker("Scan", selection: $model.wholeDisk) {
                     Text("Whole disk").tag(true)
