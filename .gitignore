@@ -1,0 +1,7 @@
+# Built files
+.build/
+StorageLens.app/
+# Local only: private findings about this Mac and source backups
+ROADMAP.md
+backups/
+.DS_Store
