@@ -159,10 +159,10 @@ The `storagelens` tool is built next to the app and only reads:
 .build/storagelens scan [path]
 .build/storagelens classify [path]
 .build/storagelens report <health|space|hogs|privacy|crashes|awake|browsers|developer|backup|spotlight|slow|network|savings|attention|export|updates>
-.build/storagelens selftest <empty scratch folder>
+.build/storagelens selftest "$(mktemp -d)"
 ```
 
-`selftest` runs the checks on dummy files inside the folder you give it. It never touches your own files.
+`selftest` runs the checks on dummy files inside the folder you give it, and refuses a folder that is not empty. It never touches your own files.
 
 ## Project layout
 ```

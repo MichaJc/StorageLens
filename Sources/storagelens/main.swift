@@ -27,7 +27,14 @@ case "scan", "classify":
     }
 case "selftest":
     guard args.count > 1 else { fail("usage: storagelens selftest <empty scratch dir>") }
-    await selfTest(in: args[1])
+    // Refuse anything but an empty folder, so the tests can never mix with real files.
+    let scratch = URL(fileURLWithPath: args[1]).standardizedFileURL.resolvingSymlinksInPath().path
+    var isFolder: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: scratch, isDirectory: &isFolder), isFolder.boolValue,
+          (try? FileManager.default.contentsOfDirectory(atPath: scratch))?.isEmpty == true else {
+        fail("selftest needs an empty folder, for example: storagelens selftest \"$(mktemp -d)\"")
+    }
+    await selfTest(in: scratch)
 case "oneclick":
     // Read-only listing; the command line tool never moves anything.
     let items = SafeClean.find(rules: Rulebook(), running: SafeClean.processNames(),
