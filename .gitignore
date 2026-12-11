@@ -5,3 +5,7 @@ StorageLens.app/
 ROADMAP.md
 backups/
 .DS_Store
+# Never commit results from a Mac: saved reports, logs, scan data
+Mac report*.txt
+*.log
+*.jsonl

@@ -1,5 +1,12 @@
 # StorageLens
 
+> [!WARNING]
+> **Disclaimer: use at your own risk.** StorageLens has been tested and should work, but nothing is
+> guaranteed. It is provided "as is", without warranty of any kind. The author is not liable for any
+> damage, data loss or other harm that results from using it, including files that are moved or deleted.
+> By using StorageLens you accept this risk. Keep a backup of your Mac, as with any tool that cleans files.
+> See [LICENSE](LICENSE) for the full terms.
+
 A macOS app that shows what fills your disk, cleans it carefully, and explains what your Mac is doing.
 Everything stays on your Mac. Nothing is deleted without your confirmation.
 
@@ -14,12 +21,6 @@ Everything stays on your Mac. Nothing is deleted without your confirmation.
 
 Requires macOS 14 or later on Apple silicon and the Xcode Command Line Tools. Xcode itself is not needed.
 So far it has mainly been tested on macOS 27. If something does not work on your Mac, please open an issue.
-
-> **Use at your own risk.** StorageLens is a personal project without any warranty (see [LICENSE](LICENSE)).
-> It is built to be careful: removed files go to Holding first, and every permanent action asks you first.
-> Some permanent actions have had little testing on real Macs: removing Ollama models, removing local
-> Time Machine snapshots, and removing downloaded copies of iCloud Drive files. Keep a backup, as with any
-> cleaning tool.
 
 ## Install
 
