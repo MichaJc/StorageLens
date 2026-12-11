@@ -13,6 +13,13 @@ Everything stays on your Mac. Nothing is deleted without your confirmation.
   anything is sent.
 
 Requires macOS 14 or later on Apple silicon and the Xcode Command Line Tools. Xcode itself is not needed.
+So far it has mainly been tested on macOS 27. If something does not work on your Mac, please open an issue.
+
+> **Use at your own risk.** StorageLens is a personal project without any warranty (see [LICENSE](LICENSE)).
+> It is built to be careful: removed files go to Holding first, and every permanent action asks you first.
+> Some permanent actions have had little testing on real Macs: removing Ollama models, removing local
+> Time Machine snapshots, and removing downloaded copies of iCloud Drive files. Keep a backup, as with any
+> cleaning tool.
 
 ## Install
 
@@ -41,8 +48,8 @@ cd <source folder> && git pull --ff-only && ./build.sh
 ```
 
 StorageLens never installs updates by itself. You can check by hand with **StorageLens > Check for Updates…**,
-or turn the automatic check off in the setup guide. Your existing git login is used, so it also works for a
-private repository.
+or turn the automatic check off in the setup guide. The check sends nothing about you or your Mac; GitHub
+only sees an ordinary `git fetch` request.
 
 ### Keeping macOS permissions across rebuilds
 macOS forgets permissions such as Full Disk Access when an app's signature changes. To give the app a stable
@@ -176,3 +183,6 @@ These ideas could delete data, break apps or change system settings, so they are
 - adding Time Machine exclusions
 - reindexing Spotlight
 - starting at login
+
+## License
+MIT, see [LICENSE](LICENSE).
