@@ -30,6 +30,20 @@ You can open it again any time from **Help > Setup Guide**.
 To keep the app in Applications, drag `StorageLens.app` there once. From then on, `./build.sh` updates that
 copy whenever StorageLens is not running.
 
+### Updates
+StorageLens remembers which commit it was built from and where its source folder is. Once a day, when it
+opens, it runs `git fetch` in that folder to see whether GitHub has newer commits. Fetching downloads them
+into git's own records and changes none of your files. If there are new commits, the Overview says so and
+**How to update** copies the command to run:
+
+```bash
+cd <source folder> && git pull --ff-only && ./build.sh
+```
+
+StorageLens never installs updates by itself. You can check by hand with **StorageLens > Check for Updates…**,
+or turn the automatic check off in the setup guide. Your existing git login is used, so it also works for a
+private repository.
+
 ### Keeping macOS permissions across rebuilds
 macOS forgets permissions such as Full Disk Access when an app's signature changes. To give the app a stable
 signature, create a local certificate once:
@@ -95,8 +109,19 @@ Backup contents, Spotlight, Activity, App insights (size, last use, Intel-only a
 - **Nothing runs in the background.** StorageLens does not start at login, has no background agent, and
   changes no system settings. The optional menu bar warning only runs while the app is open.
 
+## Setup guide
+On first launch a short guide explains what StorageLens does and doesn't do. It then walks you through:
+1. **Full Disk Access:** opens the right settings page and checks whether access was granted.
+2. **Claude:** finds Claude Code or lets you choose it, shows the install command if it is missing, picks
+   the model, and offers a connection test that sends one short sentence and no data about your Mac.
+3. **A tour of the tools:** each entry has a "Show me" button that opens that tool.
+4. **Options:** the menu bar warning and the update check.
+
+Open it again from **Help > Setup Guide…**, or from **Set up and test…** in the Advisor.
+
 ## Privacy
-- **No network access of its own,** except the pings of Network check, which you start yourself.
+- **Little network use.** The only connections are the pings of Network check, which you start yourself,
+  and the update check described below.
 - **No logins, tokens or passwords are read.** The keychain is never touched. The Permissions screen opens
   macOS's permission database read-only to list which apps hold which permission.
 - **Data stays on your Mac.** The app keeps scans, history and Claude's answers in
@@ -126,7 +151,7 @@ The `storagelens` tool is built next to the app and only reads:
 ```bash
 .build/storagelens scan [path]
 .build/storagelens classify [path]
-.build/storagelens report <health|space|hogs|privacy|crashes|awake|browsers|developer|backup|spotlight|slow|network|savings|attention|export>
+.build/storagelens report <health|space|hogs|privacy|crashes|awake|browsers|developer|backup|spotlight|slow|network|savings|attention|export|updates>
 .build/storagelens selftest <empty scratch folder>
 ```
 

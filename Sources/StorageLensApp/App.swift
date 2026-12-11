@@ -27,6 +27,9 @@ struct StorageLensApp: App {
                 .onAppear { model.start() }
         }
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { model.checkForUpdates(manual: true) }
+            }
             CommandGroup(before: .help) {
                 Button("Setup Guide…") { model.setupPage = 0 }
             }

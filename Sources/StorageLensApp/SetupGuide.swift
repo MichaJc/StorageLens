@@ -13,6 +13,7 @@ struct SetupGuide: View {
     static let doneKey = "setupDone"
     @EnvironmentObject var model: Model
     @AppStorage(MenuBarSetting.on) private var menuBar = false
+    @AppStorage(Model.checkUpdatesKey) private var checkUpdates = true
     @StateObject private var state = GuideState()
     private var fullDiskAccess: Bool { state.fullDiskAccess }
 
@@ -173,6 +174,9 @@ struct SetupGuide: View {
             Toggle("Warn me in the menu bar when free space is low", isOn: $menuBar)
             Text("While on, StorageLens keeps running after you close its window. It never starts at login.")
                 .font(.caption).foregroundStyle(.secondary)
+            Toggle("Check for updates when StorageLens opens", isOn: $checkUpdates)
+            Text("At most once a day it asks GitHub, through git, whether there is a newer version. It never installs anything by itself. You can also use StorageLens > Check for Updates.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("This guide is in Help > Setup Guide whenever you need it.").foregroundStyle(.secondary)
         }
     }

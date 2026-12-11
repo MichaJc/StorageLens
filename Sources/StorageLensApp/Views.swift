@@ -161,6 +161,15 @@ struct OverviewView: View {
                     card("Local Time Machine snapshots", "\(v.snapshots.count)",
                          v.snapshots.isEmpty ? "None found." : "macOS removes them when space runs low.")
                 }
+                if case .available(let titles)? = model.update {
+                    HStack {
+                        Image(systemName: "arrow.down.app.fill").foregroundStyle(.blue)
+                        Text("A new version of StorageLens is available (\(titles.count) change\(titles.count == 1 ? "" : "s")).")
+                        Spacer()
+                        Button("How to update") { model.showUpdate() }
+                    }
+                    .padding(12).background(Color.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                }
                 AttentionCard()
                 MenuBarCard()
                 if let result = model.result {

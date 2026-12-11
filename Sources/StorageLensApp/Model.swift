@@ -162,11 +162,52 @@ final class Model: ObservableObject {
     var selectedNodes: [Node] { selected.values.sorted { $0.size > $1.size } }
     var selectedSize: Int64 { selected.values.reduce(0) { $0 + $1.size } }
 
+    static let checkUpdatesKey = "checkUpdates"
+    @Published var update: Updates.Result?
+    @Published var checkingUpdate = false
+
+    /// Contacts GitHub through git. Automatic checks happen at most once a day and stay quiet unless there is news.
+    func checkForUpdates(manual: Bool) {
+        let defaults = UserDefaults.standard
+        guard let build = Updates.buildInfo(Bundle.main.infoDictionary) else {
+            if manual { message = Message(title: "Cannot check for updates", text: "This copy was not built with ./build.sh from a git checkout.") }
+            return
+        }
+        if !manual {
+            guard defaults.object(forKey: Model.checkUpdatesKey) as? Bool ?? true else { return }
+            if let last = defaults.object(forKey: "lastUpdateCheck") as? Date, Date().timeIntervalSince(last) < 86_400 { return }
+        }
+        checkingUpdate = true
+        Task {
+            let result = await Task.detached { Updates.check(source: build.source, commit: build.commit) }.value
+            checkingUpdate = false
+            defaults.set(Date(), forKey: "lastUpdateCheck")
+            update = result
+            guard manual else { return }
+            switch result {
+            case .upToDate: message = Message(title: "StorageLens is up to date", text: "You have the newest version.")
+            case .failed(let why): message = Message(title: "Could not check for updates", text: why)
+            case .available: showUpdate()
+            }
+        }
+    }
+
+    func showUpdate() {
+        guard case .available(let titles)? = update, let build = Updates.buildInfo(Bundle.main.infoDictionary) else { return }
+        let command = Updates.command(source: build.source)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(command, forType: .string)
+        message = Message(title: "A new version is available",
+                          text: "Changes:\n" + titles.prefix(15).map { "• " + $0 }.joined(separator: "\n")
+                              + "\n\nTo update, quit StorageLens and run this in Terminal (it is already copied):\n\n" + command)
+    }
+
     /// The page of the setup guide being shown, or nil.
     @Published var setupPage: Int?
 
     func start() {
         if !UserDefaults.standard.bool(forKey: SetupGuide.doneKey) { setupPage = 0 }
+        checkForUpdates(manual: false)
         cleaner.excluded = Exclusions(excluded)
         held = cleaner.held()
         volume = VolumeInfo.current()

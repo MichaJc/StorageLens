@@ -199,6 +199,24 @@ func backupAndSearchTests(expect: (Bool, String) -> Void) {
 }
 
 func checkupTests(home: String, expect: (Bool, String) -> Void) {
+    // A remote with one commit more than the copy the app was "built" from.
+    func run(_ folder: String, _ args: [String]) -> String {
+        Probe.read("/usr/bin/git", ["-C", folder, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"] + args)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+    let remote = home + "/upd/remote", local = home + "/upd/local"
+    try? FileManager.default.createDirectory(atPath: remote, withIntermediateDirectories: true)
+    _ = run(remote, ["init", "-q", "-b", "main"])
+    _ = run(remote, ["commit", "-q", "--allow-empty", "-m", "first"])
+    _ = Probe.read("/usr/bin/git", ["clone", "-q", remote, local])
+    let built = run(local, ["rev-parse", "HEAD"])
+    expect(Updates.check(source: local, commit: built) == .upToDate, "updates: same version is up to date")
+    _ = run(remote, ["commit", "-q", "--allow-empty", "-m", "Second change"])
+    expect(Updates.check(source: local, commit: built) == .available(["Second change"]), "updates: a new commit is found")
+    expect(Updates.check(source: home + "/upd/none", commit: built) != .upToDate
+           && Updates.check(source: local, commit: "--evil") != .upToDate, "updates: missing folder or bad version is not 'up to date'")
+    expect(Updates.buildInfo(["StorageLensSource": "/x", "StorageLensCommit": "abc1234"])?.source == "/x" && Updates.buildInfo([:]) == nil,
+           "updates: build info is read")
     expect(!ClaudeClient.isClaude("/bin/ls") && !ClaudeClient.isClaude(home + "/missing/claude"), "advisor: only a program named claude runs")
     let machine = home + "/vm/Parallels/Test.pvm"
     try! FileManager.default.createDirectory(atPath: machine + "/harddisk.hdd", withIntermediateDirectories: true)

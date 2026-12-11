@@ -67,6 +67,10 @@ case "report":
     case "export": print(MacReport.make()); sections = []
     case "find": sections = [InsightSection("Matches", (FindNow.search(CommandLine.arguments.dropFirst(3).joined(separator: " "),
         excluded: Exclusions(Exclusions.cloudDefaults())) ?? []).prefix(8).map { Insight($0.name, $0.path) })]
+    case "updates":
+        let info = NSDictionary(contentsOfFile: "StorageLens.app/Contents/Info.plist") as? [String: Any]
+        let result = Updates.buildInfo(info).map { Updates.check(source: $0.source, commit: $0.commit) } ?? .failed("No build info.")
+        sections = [InsightSection("Updates", [Insight("\(result)")])]
     case "developer": sections = DeveloperTools.check() + GitRepos.find(excluded: Exclusions(Exclusions.cloudDefaults()))
     case "savings":
         let list = Savings.find(held: Cleaner().held(), rules: Rulebook(), running: SafeClean.processNames(),
